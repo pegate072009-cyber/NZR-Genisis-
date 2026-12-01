@@ -1,6 +1,6 @@
 use anyhow::{Context, Result};
 use ed25519_dalek::SigningKey;
-use rand::rngs::OsRng;
+use getrandom::{rand_core::UnwrapErr, SysRng};
 use std::{
     fs::{self, OpenOptions},
     io::Write,
@@ -16,7 +16,7 @@ pub struct Wallet {
 impl Wallet {
     pub fn generate() -> Self {
         Self {
-            signing_key: SigningKey::generate(&mut OsRng),
+            signing_key: SigningKey::generate(&mut UnwrapErr(SysRng)),
         }
     }
 

@@ -1,6 +1,6 @@
 use ed25519_dalek::SigningKey;
+use getrandom::{rand_core::UnwrapErr, SysRng};
 use nezora_supply::crypto::{decrypt, encrypt, sha256_hex, sign_bytes, verify_signature};
-use rand::rngs::OsRng;
 
 #[test]
 fn encryption_and_decryption_roundtrip() {
@@ -78,7 +78,7 @@ fn different_data_produces_different_hashes() {
 
 #[test]
 fn valid_signature_is_accepted() {
-    let signing_key = SigningKey::generate(&mut OsRng);
+    let signing_key = SigningKey::generate(&mut UnwrapErr(SysRng));
     let public_key = signing_key.verifying_key().to_bytes();
     let message = b"Nezora manifest test";
 
@@ -89,7 +89,7 @@ fn valid_signature_is_accepted() {
 
 #[test]
 fn modified_message_signature_is_rejected() {
-    let signing_key = SigningKey::generate(&mut OsRng);
+    let signing_key = SigningKey::generate(&mut UnwrapErr(SysRng));
     let public_key = signing_key.verifying_key().to_bytes();
     let message = b"Original Nezora manifest";
 
@@ -101,8 +101,8 @@ fn modified_message_signature_is_rejected() {
 
 #[test]
 fn incorrect_public_key_is_rejected() {
-    let signing_key = SigningKey::generate(&mut OsRng);
-    let wrong_signing_key = SigningKey::generate(&mut OsRng);
+    let signing_key = SigningKey::generate(&mut UnwrapErr(SysRng));
+    let wrong_signing_key = SigningKey::generate(&mut UnwrapErr(SysRng));
     let message = b"Nezora manifest";
 
     let signature = sign_bytes(&signing_key, message);
@@ -113,7 +113,7 @@ fn incorrect_public_key_is_rejected() {
 
 #[test]
 fn modified_signature_is_rejected() {
-    let signing_key = SigningKey::generate(&mut OsRng);
+    let signing_key = SigningKey::generate(&mut UnwrapErr(SysRng));
     let public_key = signing_key.verifying_key().to_bytes();
     let message = b"Nezora signature test";
 
@@ -125,7 +125,7 @@ fn modified_signature_is_rejected() {
 
 #[test]
 fn invalid_signature_length_is_rejected() {
-    let signing_key = SigningKey::generate(&mut OsRng);
+    let signing_key = SigningKey::generate(&mut UnwrapErr(SysRng));
     let public_key = signing_key.verifying_key().to_bytes();
     let message = b"Nezora invalid signature test";
     let invalid_signature = vec![0u8; 10];
