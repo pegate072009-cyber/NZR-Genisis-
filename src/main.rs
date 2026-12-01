@@ -1,6 +1,7 @@
 use anyhow::{ensure, Context, Result};
 use clap::{Parser, Subcommand};
 use ed25519_dalek::SigningKey;
+use getrandom::{rand_core::UnwrapErr, SysRng};
 use rand::{rngs::OsRng, RngCore};
 use std::{
     fs::{self, OpenOptions},
@@ -244,7 +245,7 @@ fn init_keys(dir: &Path) -> Result<()> {
 
     let mut encryption_key = [0u8; 32];
     OsRng.fill_bytes(&mut encryption_key);
-    let signing_key = SigningKey::generate(&mut OsRng);
+    let signing_key = SigningKey::generate(&mut UnwrapErr(SysRng));
     let public_key = signing_key.verifying_key().to_bytes();
     let mut created = Vec::new();
 

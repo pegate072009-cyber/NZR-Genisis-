@@ -9,7 +9,7 @@ on:
     workflows: ["Generate Cargo Lockfile"]
     types: [completed]
     branches: [main]
-
+- uses: actions/checkout@v
 jobs:
   test:
     # GitHub suppresses push-triggered workflows created with GITHUB_TOKEN.
@@ -18,8 +18,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Build all targets

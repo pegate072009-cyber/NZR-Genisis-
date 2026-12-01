@@ -1,14 +1,14 @@
 use ed25519_dalek::SigningKey;
+use getrandom::{rand_core::UnwrapErr, SysRng};
 use nezora_supply::blockchain::{
     merkle::merkle_root,
     transaction::{Transaction, TxOutput},
     LedgerState,
 };
-use rand::rngs::OsRng;
 
 #[test]
 fn transaction_signature_verifies() {
-    let key = SigningKey::generate(&mut OsRng);
+    let key = SigningKey::generate(&mut UnwrapErr(SysRng));
     let recipient = [9u8; 32];
 
     let tx = Transaction::sign(

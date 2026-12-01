@@ -2,7 +2,7 @@ use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::io::{Read, Write};
 
-use super::block::Block;
+use super::{block::Block, transaction::Transaction};
 
 pub const PEER_NETWORK_NAME: &str = "nezora-testnet";
 pub const PEER_PROTOCOL_VERSION: u16 = 1;
@@ -47,6 +47,12 @@ pub enum PeerMessage {
     },
     Block {
         block: Block,
+    },
+    SubmitTransaction {
+        transaction: Transaction,
+    },
+    TransactionAccepted {
+        transaction_id: [u8; 32],
     },
     Reject {
         code: u16,
