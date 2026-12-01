@@ -5,7 +5,7 @@ use nezora_supply::blockchain::{
     peer_node::{accept_peer, bind_listener, connect_peer},
     peer_sync::{serve_peer_session, sync_chain_from_peer},
     persistence::load_chain,
-    Chain, ConsensusParams,
+    Chain, ConsensusParams, Mempool,
 };
 use rand::{rngs::OsRng, RngCore};
 use std::{
@@ -83,6 +83,7 @@ fn main() -> Result<()> {
     } else {
         Chain::default()
     };
+    let mut mempool = Mempool::new();
 
     let local_version = PeerMessage::Version {
         network: PEER_NETWORK_NAME.to_string(),
@@ -140,7 +141,8 @@ fn main() -> Result<()> {
     }
 
     println!("P2P message service is active. Waiting for peer requests...");
-    serve_peer_session(&mut stream, &chain).context("P2P peer session ended")?;
+    serve_peer_session(&mut stream, &chain, &mut mempool, params.protocol_version)
+        .context("P2P peer session ended")?;
 
     Ok(())
 }
